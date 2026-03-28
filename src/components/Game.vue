@@ -1,5 +1,5 @@
 <script setup>
-import {ref} from 'vue'
+import {computed, ref} from 'vue'
 import bg from '../assets/bg_top.png'
 import btn from '../assets/button.png'
 import hm from '../assets/hammer.png'
@@ -16,6 +16,19 @@ const direction = ref(1)
 const isPlaying = ref(false)
 const result = ref(null)
 const segmentCount = 7
+const footerBtnLabel = computed(() =>
+    screen.value === 'start'
+        ? 'Привет!<br>проверим твою силу!'
+        : 'Жми на кнопку<br> в нужный момент!'
+)
+
+const footerBtnMessage = computed(() =>
+    screen.value === 'start' ? 'Новая игра' : 'Удар!'
+)
+
+const footerBtnColor = computed(() =>
+    screen.value === 'start' ? 'hammer_game__footer_btn--pink' : 'hammer_game__footer_btn--yellow'
+)
 
 function animate() {
   if (!isPlaying.value) return
@@ -44,44 +57,34 @@ function hit() {
   result.value = power.value
   screen.value = 'result'
 }
+
+function footerBtnAction() {
+  if (screen.value === 'start') startGame()
+  else if (screen.value === 'game') hit()
+}
 </script>
 
 <template>
   <div class="hammer_game__screen" :style="{ 'background-image': `url(${bg})` }">
+    <img class="hammer_game__prize" :src="prize" alt=""/>
+    <div class="hammer_game__gem_slot">
+      <div class="hammer_game__gem_back" aria-hidden="true"></div>
+      <img class="hammer_game__gem_icon" :src="ruby" alt=""/>
+    </div>
+
+    <div class="hammer_game__machine">
+      <img class="hammer_game__measure" :src="measure" alt="Автомат Galaxy"/>
+
+      <div class="hammer_game__tower_gauge">
+        <div v-for="index in segmentCount" :key="index" :class="'hammer_game__tower_segment_' + (index)"></div>
+      </div>
+    </div>
+
+    <img class="hammer_game__btn_bg" :src="btn" alt=""/>
+
+
     <div v-if="screen === 'start'" class="hammer_game__start_screen">
-      <img class="hammer_game__prize" :src="prize" alt=""/>
-      <div class="hammer_game__gem_slot">
-        <div class="hammer_game__gem_back" aria-hidden="true"></div>
-        <img class="hammer_game__gem_icon" :src="ruby" alt=""/>
-      </div>
-
-      <div class="hammer_game__machine">
-        <img class="hammer_game__measure" :src="measure" alt="Автомат Galaxy"/>
-
-        <div class="hammer_game__tower_gauge">
-          <div v-for="index in segmentCount" :key="index" :class="'hammer_game__tower_segment_' + (index)"></div>
-        </div>
-      </div>
-      <img class="hammer_game__btn_bg" :src="btn" alt=""/>
-
       <img class="hammer_game__hammer" :src="hm" alt=""/>
-
-      <div class="hammer_game__footer">
-        <div class="hammer_game__scale_stack">
-          <img class="hammer_game__scale" :src="scl" alt=""/>
-          <img class="hammer_game__scale_front" :src="scl_1" alt=""/>
-          <div class="hammer_game__rectangle"></div>
-        </div>
-        <div class="hammer_game__footer_center">
-          <p>Привет!<br/>проверим твою силу!</p>
-          <div class="hammer_game__cta">
-            <button type="button" class="hammer_game__btn_start" @click="startGame">
-              Новая игра
-            </button>
-          </div>
-        </div>
-        <img class="hammer_game__robot" :src="rbt_1" alt=""/>
-      </div>
     </div>
 
     <div v-else-if="screen === 'game'" class="hammer_game__game_screen">
@@ -94,6 +97,25 @@ function hit() {
     <div v-else class="hammer_game__result_screen">
       <p>Сила: {{ Math.round(result) }}</p>
       <img class="hammer_game__result_btn" :src="btn" alt="button" @click="startGame"/>
+    </div>
+
+    <div class="hammer_game__footer">
+      <div class="hammer_game__scale_stack">
+        <img class="hammer_game__scale" :src="scl" alt=""/>
+        <img class="hammer_game__scale_front" :src="scl_1" alt=""/>
+        <div class="hammer_game__rectangle"></div>
+      </div>
+
+      <div class="hammer_game__footer_center">
+        <p v-html="footerBtnLabel"></p>
+        <div class="hammer_game__cta">
+          <button type="button" class="hammer_game__btn" :class="footerBtnColor" @click="footerBtnAction">
+            {{ footerBtnMessage }}
+          </button>
+        </div>
+      </div>
+
+      <img class="hammer_game__robot" :src="rbt_1" alt=""/>
     </div>
   </div>
 </template>

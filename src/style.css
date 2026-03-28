@@ -198,7 +198,7 @@ body {
     pointer-events: none;
 }
 
-.hammer_game__footer .hammer_game__btn_start {
+.hammer_game__footer .hammer_game__btn{
     pointer-events: auto;
 }
 
@@ -281,7 +281,7 @@ body {
     z-index: 5;
 }
 
-.hammer_game__btn_start {
+.hammer_game__btn {
     position: absolute;
     width: 172px;
     height: 36px;
@@ -289,10 +289,7 @@ body {
     z-index: 1;
     margin: 0;
     padding: 0 12px;
-    border: 1px solid #ffffff;
     border-radius: 4px;
-    background-color: #ff42e0;
-    color: #ffffff;
     cursor: pointer;
     font: 700 15px/18px Roboto, sans-serif;
     text-transform: uppercase;
@@ -305,16 +302,28 @@ body {
     box-sizing: border-box;
 }
 
-.hammer_game__btn_start:focus {
+.hammer_game__footer_btn--pink {
+    background: #FF42E0;
+    color: #FFF;
+    border: 1px solid #FFFFFF;
+}
+
+.hammer_game__footer_btn--yellow {
+    background: #FFDF35;
+    color: #BB20A2;
+    border: 1px solid #BB20A2;
+}
+
+.hammer_game__btn:focus {
     outline: none;
 }
 
-.hammer_game__btn_start:focus-visible {
-    outline: 2px solid #86dbff;
+.hammer_game__btn:focus-visible {
+    outline: 2px solid #86DBFF;
     outline-offset: 2px;
 }
 
-.hammer_game__btn_start:active {
+.hammer_game__btn:active {
     transform: translateY(1px);
 }
 
