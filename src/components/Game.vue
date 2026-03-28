@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import {ref} from 'vue'
 import bg from '../assets/bg_top.png'
 import btn from '../assets/button.png'
 import hm from '../assets/hammer.png'
@@ -15,6 +15,7 @@ const power = ref(0)
 const direction = ref(1)
 const isPlaying = ref(false)
 const result = ref(null)
+const segmentCount = 7
 
 function animate() {
   if (!isPlaying.value) return
@@ -47,34 +48,41 @@ function hit() {
 
 <template>
   <div
-    class="hammer_game__screen"
-    :style="{ 'background-image': `url(${bg})` }"
+      class="hammer_game__screen"
+      :style="{ 'background-image': `url(${bg})` }"
   >
     <div v-if="screen === 'start'" class="hammer_game__start_screen">
-      <img class="hammer_game__prize" :src="prize" alt="" />
-      <img class="hammer_game__ruby" :src="ruby" alt="" />
+      <img class="hammer_game__prize" :src="prize" alt=""/>
+      <div class="hammer_game__gem_slot">
+        <div class="hammer_game__gem_back" aria-hidden="true"></div>
+        <img class="hammer_game__gem_icon" :src="ruby" alt=""/>
+      </div>
 
       <div class="hammer_game__machine">
-        <img class="hammer_game__measure" :src="measure" alt="Автомат Galaxy" />
-      </div>
-      <img class="hammer_game__btn_bg" :src="btn" alt="" />
+        <img class="hammer_game__measure" :src="measure" alt="Автомат Galaxy"/>
 
-      <img class="hammer_game__hammer" :src="hm" alt="" />
+        <div class="hammer_game__tower_gauge">
+          <div v-for="index in segmentCount" :key="index" :class="'hammer_game__tower_segment_' + (index)"></div>
+        </div>
+      </div>
+      <img class="hammer_game__btn_bg" :src="btn" alt=""/>
+
+      <img class="hammer_game__hammer" :src="hm" alt=""/>
 
       <div class="hammer_game__footer">
         <div class="hammer_game__scale_stack">
-          <img class="hammer_game__scale" :src="scl" alt="" />
-          <img class="hammer_game__scale_front" :src="scl_1" alt="" />
+          <img class="hammer_game__scale" :src="scl" alt=""/>
+          <img class="hammer_game__scale_front" :src="scl_1" alt=""/>
         </div>
         <div class="hammer_game__footer_center">
-          <p>Привет!<br />проверим твою силу!</p>
+          <p>Привет!<br/>проверим твою силу!</p>
           <div class="hammer_game__cta">
             <button type="button" class="hammer_game__btn_star" @click="startGame">
               Новая игра
             </button>
           </div>
         </div>
-        <img class="hammer_game__robot" :src="rbt_1" alt="" />
+        <img class="hammer_game__robot" :src="rbt_1" alt=""/>
       </div>
     </div>
 
@@ -82,12 +90,12 @@ function hit() {
       <div class="hammer_game__power_bar">
         <div class="hammer_game__power_fill" :style="{ height: power + '%' }"></div>
       </div>
-      <img class="hammer_game__hammer hammer_game__hammer--active" :src="hm" alt="hammer" @click="hit" />
+      <img class="hammer_game__hammer hammer_game__hammer--active" :src="hm" alt="hammer" @click="hit"/>
     </div>
 
     <div v-else class="hammer_game__result_screen">
       <p>Сила: {{ Math.round(result) }}</p>
-      <img class="hammer_game__result_btn" :src="btn" alt="button" @click="startGame" />
+      <img class="hammer_game__result_btn" :src="btn" alt="button" @click="startGame"/>
     </div>
   </div>
 </template>
