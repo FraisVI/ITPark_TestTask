@@ -16,6 +16,7 @@ const direction = ref(1)
 const isPlaying = ref(false)
 const result = ref(null)
 const segmentCount = 7
+const powerTarget = ref(60)
 const footerBtnLabel = computed(() =>
     screen.value === 'start'
         ? 'Привет!<br>проверим твою силу!'
@@ -30,15 +31,28 @@ const footerBtnColor = computed(() =>
     screen.value === 'start' ? 'hammer_game__footer_btn--pink' : 'hammer_game__footer_btn--yellow'
 )
 
+const meterFillPercent = computed(() => {
+  if (screen.value === 'game') return power.value
+  if (screen.value === 'result') return result.value ?? 0
+  return 0
+})
+
+const rectangleStyle = computed(() => {
+  const p = meterFillPercent.value
+  const usable = 145
+  return {
+    bottom: `${(p / 100) * usable}px`,
+  }
+})
+
 function animate() {
   if (!isPlaying.value) return
 
-  power.value += direction.value * Math.random() * 5
-
-  if (power.value >= 100 || power.value <= 0) {
-    direction.value *= -1
+  if (Math.random() < 0.05) {
+    powerTarget.value = Math.floor(Math.random() * 100) + 1
   }
-
+  const k = 0.05
+  power.value += (powerTarget.value - power.value) * k
   requestAnimationFrame(animate)
 }
 
@@ -88,9 +102,6 @@ function footerBtnAction() {
     </div>
 
     <div v-else-if="screen === 'game'" class="hammer_game__game_screen">
-      <div class="hammer_game__power_bar">
-        <div class="hammer_game__power_fill" :style="{ height: power + '%' }"></div>
-      </div>
       <img class="hammer_game__hammer hammer_game__hammer--active" :src="hm" alt="hammer" @click="hit"/>
     </div>
 
@@ -102,8 +113,11 @@ function footerBtnAction() {
     <div class="hammer_game__footer">
       <div class="hammer_game__scale_stack">
         <img class="hammer_game__scale" :src="scl" alt=""/>
+        <div class="hammer_game__scale_track">
+          <div class="hammer_game__scale_fill" :style="{height :meterFillPercent + '%' }"></div>
+          <div class="hammer_game__rectangle" :style="rectangleStyle"></div>
+        </div>
         <img class="hammer_game__scale_front" :src="scl_1" alt=""/>
-        <div class="hammer_game__rectangle"></div>
       </div>
 
       <div class="hammer_game__footer_center">

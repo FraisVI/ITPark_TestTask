@@ -223,7 +223,7 @@ body {
 .hammer_game__scale_front {
     position: absolute;
     width: 46px;
-    height: auto;
+    height: 148px;
     z-index: 2;
     pointer-events: none;
     opacity: 0.92;
@@ -232,8 +232,7 @@ body {
 .hammer_game__rectangle {
     position: absolute;
     left: 50%;
-    transform: translateX(-50%);
-    bottom: 1px;
+    transform: translateX(-50%) translateY(50%);
     width: 47px;
     height: 3px;
     background: #FFFFFF;
@@ -261,6 +260,29 @@ body {
     text-align: center;
     color: #ffffff;
     text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.hammer_game__scale_track {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 2px;
+    top: 2px;
+    z-index: 1;
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+.hammer_game__scale_fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0;
+    background: #00D355;
+    /*box-shadow: 0 0 10px rgba(74, 222, 128, 0.45);*/
+    /*transition: height 0.05s linear;*/
+    pointer-events: none;
 }
 
 .hammer_game__cta {
