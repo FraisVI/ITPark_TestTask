@@ -47,10 +47,7 @@ function hit() {
 </script>
 
 <template>
-  <div
-      class="hammer_game__screen"
-      :style="{ 'background-image': `url(${bg})` }"
-  >
+  <div class="hammer_game__screen" :style="{ 'background-image': `url(${bg})` }">
     <div v-if="screen === 'start'" class="hammer_game__start_screen">
       <img class="hammer_game__prize" :src="prize" alt=""/>
       <div class="hammer_game__gem_slot">
@@ -73,6 +70,7 @@ function hit() {
         <div class="hammer_game__scale_stack">
           <img class="hammer_game__scale" :src="scl" alt=""/>
           <img class="hammer_game__scale_front" :src="scl_1" alt=""/>
+          <div class="hammer_game__rectangle"></div>
         </div>
         <div class="hammer_game__footer_center">
           <p>Привет!<br/>проверим твою силу!</p>
