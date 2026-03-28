@@ -75,7 +75,7 @@ function hit() {
         <div class="hammer_game__footer_center">
           <p>Привет!<br/>проверим твою силу!</p>
           <div class="hammer_game__cta">
-            <button type="button" class="hammer_game__btn_star" @click="startGame">
+            <button type="button" class="hammer_game__btn_start" @click="startGame">
               Новая игра
             </button>
           </div>
