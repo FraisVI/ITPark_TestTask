@@ -57,6 +57,7 @@ body {
     width: 74px;
     inset: 0;
     border-radius: 10px;
+    z-index: 0;
     background: linear-gradient(
             180deg,
             #a78bda 0%,
@@ -68,10 +69,33 @@ body {
         inset 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 
+/* Победа: только str_1 (layer_glow) за основным рубином, без свечения */
+.hammer_game__gem_victory_fx {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 150px;
+    height: 150px;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.hammer_game__gem_str1 {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 150px;
+    height: auto;
+    transform: translate(-50%, -50%);
+    display: block;
+}
+
 .hammer_game__gem_icon {
     position: absolute;
     left: 50%;
     top: 50%;
+    z-index: 2;
     transform: translate(-50%, -50%);
     width: 68px;
     height: 68px;
@@ -134,8 +158,9 @@ body {
     border-bottom: none;
 }
 
+/* Спокойное состояние башни — цвета из макета */
 .hammer_game__tower_segment_1 {
-    background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 40%), #D1DEFB;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, transparent 40%), #D1DEFB;
     border-radius: 3px 3px 0 0;
     height: 20px;
 }
@@ -168,6 +193,48 @@ body {
 .hammer_game__tower_segment_7 {
     background: #254B9D;
     height: 50px;
+}
+
+.hammer_game__tower_segment {
+    transition: background 0.2s ease;
+}
+
+.hammer_game__tower_gauge .hammer_game__tower_segment.hammer_game__tower_segment--row1.hammer_game__tower_segment--lit {
+    background: #00B047;
+}
+
+.hammer_game__tower_gauge .hammer_game__tower_segment.hammer_game__tower_segment--row2.hammer_game__tower_segment--lit {
+    background: #00D355;
+}
+
+.hammer_game__tower_gauge .hammer_game__tower_segment.hammer_game__tower_segment--row3.hammer_game__tower_segment--lit {
+    background: #91E508;
+}
+
+.hammer_game__tower_gauge .hammer_game__tower_segment.hammer_game__tower_segment--row4.hammer_game__tower_segment--lit {
+    background: #FFDF35;
+}
+
+.hammer_game__tower_gauge .hammer_game__tower_segment.hammer_game__tower_segment--row5.hammer_game__tower_segment--lit {
+    background: #FFAE4E;
+}
+
+.hammer_game__tower_gauge .hammer_game__tower_segment.hammer_game__tower_segment--row6.hammer_game__tower_segment--lit {
+    background: #FF784E;
+}
+
+.hammer_game__tower_gauge .hammer_game__tower_segment.hammer_game__tower_segment--row7.hammer_game__tower_segment--lit {
+    background: #F65A5A;
+}
+
+/* Первый слой background — верхний; без непрозрачной «крышки» поверх градиента */
+.hammer_game__gem_slot.hammer_game__gem_slot--win .hammer_game__gem_back {
+    background: linear-gradient(
+        180deg,
+        #ff9191 0%,
+        #ff4545 45%,
+        #c40000 100%
+    );
 }
 
 .hammer_game__measure {

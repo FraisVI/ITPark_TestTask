@@ -12,6 +12,7 @@ import rbt_2 from '../assets/robot_2.png'
 import rbt_3 from '../assets/robot_3.png'
 import scl from '../assets/scale.png'
 import scl_1 from '../assets/scale-1.png'
+import str_1 from '../assets/layer_glow.png'
 
 const screen = ref('start')
 const power = ref(0)
@@ -24,6 +25,10 @@ const btnPressed = ref(false)
 const showPressedPedestal = ref(false)
 const impactHeld = ref(false)
 const winPowerMin = 90
+
+function isWinScore(value) {
+  return value != null && Math.round(Number(value)) >= winPowerMin
+}
 
 const hammerClasses = computed(() => {
   const list = ['hammer_game__hammer']
@@ -42,7 +47,7 @@ const hammerClasses = computed(() => {
 
 const footerBtnLabel = computed(() => {
   const score = result.value != null ? result.value : power.value
-  if (screen.value === 'result' && score >= winPowerMin) return 'ВОТ ЭТО СИЛА!<br>Ты выбил главный приз!<br>Рубин'
+  if (screen.value === 'result' && isWinScore(score)) return 'ВОТ ЭТО СИЛА!<br>Ты выбил главный приз!<br>Рубин'
   if (screen.value === 'start') return 'Привет!<br>проверим твою силу!'
   if (screen.value === 'result') {
     return `Неплохо!<br>Попробуй ещё раз.`
@@ -81,7 +86,7 @@ const robotAppearance = computed(() => {
   const score = result.value != null ? result.value : power.value
   let src = rbt_1
   let mod = 'hammer_game__robot--v1'
-  if (screen.value === 'result' && score >= winPowerMin) {
+  if (screen.value === 'result' && isWinScore(score)) {
     src = rbt_3
     mod = 'hammer_game__robot--v2'
   } else if (striking.value || impactHeld.value || screen.value === 'result') {
@@ -93,6 +98,16 @@ const robotAppearance = computed(() => {
 
 const footerCtaVisible = computed(() =>
   !(screen.value === 'game' && striking.value)
+)
+
+const gemWinClass = computed(() =>
+  screen.value === 'result' && isWinScore(result.value)
+    ? 'hammer_game__gem_slot--win'
+    : ''
+)
+
+const showGemVictoryFx = computed(
+  () => screen.value === 'result' && isWinScore(result.value)
 )
 
 function animate() {
@@ -151,13 +166,33 @@ function footerBtnAction() {
   if (screen.value === 'start' || screen.value === 'result') startGame()
   else if (screen.value === 'game') startStrike()
 }
+
+function towerSegmentClasses(index) {
+  const classes = ['hammer_game__tower_segment', `hammer_game__tower_segment_${index}`]
+  if (screen.value !== 'result' || result.value == null) {
+    return classes
+  }
+  const p = result.value
+  const litFromBottom = Math.min(
+    segmentCount,
+    Math.ceil((p / 100) * segmentCount)
+  )
+  const row = segmentCount - index + 1
+  if (row <= litFromBottom) {
+    classes.push('hammer_game__tower_segment--lit', `hammer_game__tower_segment--row${row}`)
+  }
+  return classes
+}
 </script>
 
 <template>
   <div class="hammer_game__screen" :style="{ 'background-image': `url(${bg})` }">
     <img class="hammer_game__prize" :src="prize" alt=""/>
-    <div class="hammer_game__gem_slot">
+    <div class="hammer_game__gem_slot" :class="gemWinClass">
       <div class="hammer_game__gem_back" aria-hidden="true"></div>
+      <div v-show="showGemVictoryFx" class="hammer_game__gem_victory_fx" aria-hidden="true">
+        <img class="hammer_game__gem_str1" :src="str_1" alt=""/>
+      </div>
       <img class="hammer_game__gem_icon" :src="ruby" alt=""/>
     </div>
 
@@ -165,7 +200,7 @@ function footerBtnAction() {
       <img class="hammer_game__measure" :src="measure" alt="Автомат Galaxy"/>
 
       <div class="hammer_game__tower_gauge">
-        <div v-for="index in segmentCount" :key="index" :class="'hammer_game__tower_segment_' + (index)"></div>
+        <div v-for="index in segmentCount" :key="index" :class="towerSegmentClasses(index)"></div>
       </div>
     </div>
 
