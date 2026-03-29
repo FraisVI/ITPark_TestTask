@@ -88,8 +88,12 @@ const robotAppearance = computed(() => {
     src = rbt_2
     mod = 'hammer_game__robot--v2'
   }
-  return { src, mod }
+  return {src, mod}
 })
+
+const footerCtaVisible = computed(() =>
+  !(screen.value === 'game' && striking.value)
+)
 
 function animate() {
   if (!isPlaying.value) return
@@ -186,11 +190,13 @@ function footerBtnAction() {
       </div>
 
       <div class="hammer_game__footer_center">
-        <p v-html="footerBtnLabel"></p>
-        <div class="hammer_game__cta">
-          <button type="button" class="hammer_game__btn" :class="footerBtnColor" @click="footerBtnAction">
-            {{ footerBtnMessage }}
-          </button>
+        <div v-show="footerCtaVisible" class="hammer_game__footer_cta_wrap">
+          <p v-html="footerBtnLabel"></p>
+          <div class="hammer_game__cta">
+            <button type="button" class="hammer_game__btn" :class="footerBtnColor" @click="footerBtnAction">
+              {{ footerBtnMessage }}
+            </button>
+          </div>
         </div>
       </div>
 

@@ -376,7 +376,6 @@ body {
 }
 
 .hammer_game__btn {
-    position: absolute;
     width: 172px;
     height: 36px;
     inset: 0;
