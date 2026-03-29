@@ -5,7 +5,6 @@ import btn from '../assets/button.png'
 import btn_a from '../assets/button_active.png'
 import hm from '../assets/hammer.png'
 import measure from '../assets/measure_main.png'
-import prize from '../assets/prize_glow.png'
 import ruby from '../assets/ruby.png'
 import rbt_1 from '../assets/robot_1.png'
 import rbt_2 from '../assets/robot_2.png'
@@ -46,8 +45,9 @@ const hammerClasses = computed(() => {
 })
 
 const footerBtnLabel = computed(() => {
-  const score = result.value != null ? result.value : power.value
-  if (screen.value === 'result' && isWinScore(score)) return 'ВОТ ЭТО СИЛА!<br>Ты выбил главный приз!<br>Рубин'
+  if (screen.value === 'result' && isWinScore(result.value)) {
+    return 'ВОТ ЭТО СИЛА!<br>Ты выбил главный приз!<br><span class="hammer_game__footer_ruby">Рубин</span>'
+  }
   if (screen.value === 'start') return 'Привет!<br>проверим твою силу!'
   if (screen.value === 'result') {
     return `Неплохо!<br>Попробуй ещё раз.`
@@ -83,10 +83,9 @@ const btnBgImage = computed(() =>
 )
 
 const robotAppearance = computed(() => {
-  const score = result.value != null ? result.value : power.value
   let src = rbt_1
   let mod = 'hammer_game__robot--v1'
-  if (screen.value === 'result' && isWinScore(score)) {
+  if (screen.value === 'result' && isWinScore(result.value)) {
     src = rbt_3
     mod = 'hammer_game__robot--v2'
   } else if (striking.value || impactHeld.value || screen.value === 'result') {
@@ -100,13 +99,7 @@ const footerCtaVisible = computed(() =>
   !(screen.value === 'game' && striking.value)
 )
 
-const gemWinClass = computed(() =>
-  screen.value === 'result' && isWinScore(result.value)
-    ? 'hammer_game__gem_slot--win'
-    : ''
-)
-
-const showGemVictoryFx = computed(
+const isGemWin = computed(
   () => screen.value === 'result' && isWinScore(result.value)
 )
 
@@ -138,7 +131,6 @@ function hit() {
 
   isPlaying.value = false
   result.value = power.value
-  striking.value = false
   btnPressed.value = false
   screen.value = 'result'
 }
@@ -187,10 +179,12 @@ function towerSegmentClasses(index) {
 
 <template>
   <div class="hammer_game__screen" :style="{ 'background-image': `url(${bg})` }">
-    <img class="hammer_game__prize" :src="prize" alt=""/>
-    <div class="hammer_game__gem_slot" :class="gemWinClass">
+    <div
+      class="hammer_game__gem_slot"
+      :class="{ 'hammer_game__gem_slot--win': isGemWin }"
+    >
       <div class="hammer_game__gem_back" aria-hidden="true"></div>
-      <div v-show="showGemVictoryFx" class="hammer_game__gem_victory_fx" aria-hidden="true">
+      <div v-show="isGemWin" class="hammer_game__gem_victory_fx" aria-hidden="true">
         <img class="hammer_game__gem_str1" :src="str_1" alt=""/>
       </div>
       <img class="hammer_game__gem_icon" :src="ruby" alt=""/>
