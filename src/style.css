@@ -248,7 +248,7 @@ body {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: 40px;
     min-height: 168px;
     padding: 0 0 34px;
     z-index: 10;
@@ -424,12 +424,22 @@ body {
 .hammer_game__robot {
     position: absolute;
     right: 10px;
-    bottom: 32px;
-    width: 72px;
+    width: 90px;
     height: auto;
     pointer-events: none;
     filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25));
     transform: translateY(2px);
+}
+
+.hammer_game__robot--v1 {
+    bottom: 32px;
+
+}
+
+.hammer_game__robot--v2 {
+    bottom: 38px;
+    width: 94px;
+    height: 100px;
 }
 
 .hammer_game__result_btn {

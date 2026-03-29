@@ -8,6 +8,8 @@ import measure from '../assets/measure_main.png'
 import prize from '../assets/prize_glow.png'
 import ruby from '../assets/ruby.png'
 import rbt_1 from '../assets/robot_1.png'
+import rbt_2 from '../assets/robot_2.png'
+import rbt_3 from '../assets/robot_3.png'
 import scl from '../assets/scale.png'
 import scl_1 from '../assets/scale-1.png'
 
@@ -21,6 +23,7 @@ const striking = ref(false)
 const btnPressed = ref(false)
 const showPressedPedestal = ref(false)
 const impactHeld = ref(false)
+const winPowerMin = 90
 
 const hammerClasses = computed(() => {
   const list = ['hammer_game__hammer']
@@ -38,10 +41,11 @@ const hammerClasses = computed(() => {
 })
 
 const footerBtnLabel = computed(() => {
+  const score = result.value != null ? result.value : power.value
+  if (screen.value === 'result' && score >= winPowerMin) return 'ВОТ ЭТО СИЛА!<br>Ты выбил главный приз!<br>Рубин'
   if (screen.value === 'start') return 'Привет!<br>проверим твою силу!'
   if (screen.value === 'result') {
-    const v = result.value != null ? Math.round(result.value) : 0
-    return `Сила: ${v}<br>Попробуй ещё раз.`
+    return `Неплохо!<br>Попробуй ещё раз.`
   }
   return 'Жми на кнопку<br> в нужный момент!'
 })
@@ -72,6 +76,20 @@ const rectangleStyle = computed(() => {
 const btnBgImage = computed(() =>
     showPressedPedestal.value || screen.value === 'result' ? btn_a : btn
 )
+
+const robotAppearance = computed(() => {
+  const score = result.value != null ? result.value : power.value
+  let src = rbt_1
+  let mod = 'hammer_game__robot--v1'
+  if (screen.value === 'result' && score >= winPowerMin) {
+    src = rbt_3
+    mod = 'hammer_game__robot--v2'
+  } else if (striking.value || impactHeld.value || screen.value === 'result') {
+    src = rbt_2
+    mod = 'hammer_game__robot--v2'
+  }
+  return { src, mod }
+})
 
 function animate() {
   if (!isPlaying.value) return
@@ -176,7 +194,7 @@ function footerBtnAction() {
         </div>
       </div>
 
-      <img class="hammer_game__robot" :src="rbt_1" alt=""/>
+      <img class="hammer_game__robot" :class="robotAppearance.mod" :src="robotAppearance.src" alt=""/>
     </div>
   </div>
 </template>
