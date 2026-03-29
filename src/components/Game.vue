@@ -23,6 +23,7 @@ const striking = ref(false)
 const btnPressed = ref(false)
 const showPressedPedestal = ref(false)
 const impactHeld = ref(false)
+const strikePower = ref(null)
 const winPowerMin = 90
 
 function isWinScore(value) {
@@ -65,7 +66,10 @@ const footerBtnColor = computed(() =>
 )
 
 const meterFillPercent = computed(() => {
-  if (screen.value === 'game') return power.value
+  if (screen.value === 'game') {
+    if (striking.value && strikePower.value != null) return strikePower.value
+    return power.value
+  }
   if (screen.value === 'result') return result.value ?? 0
   return 0
 })
@@ -105,6 +109,10 @@ const isGemWin = computed(
 
 function animate() {
   if (!isPlaying.value) return
+  if (striking.value) {
+    requestAnimationFrame(animate)
+    return
+  }
 
   if (Math.random() < 0.05) {
     powerTarget.value = Math.floor(Math.random() * 100) + 1
@@ -117,6 +125,7 @@ function animate() {
 function startGame() {
   power.value = 0
   result.value = null
+  strikePower.value = null
   striking.value = false
   btnPressed.value = false
   showPressedPedestal.value = false
@@ -130,13 +139,15 @@ function hit() {
   if (!isPlaying.value) return
 
   isPlaying.value = false
-  result.value = power.value
+  result.value = strikePower.value ?? power.value
+  strikePower.value = null
   btnPressed.value = false
   screen.value = 'result'
 }
 
 function startStrike() {
   if (!isPlaying.value || screen.value !== 'game' || striking.value) return
+  strikePower.value = power.value
   striking.value = true
   btnPressed.value = true
   window.setTimeout(() => {
