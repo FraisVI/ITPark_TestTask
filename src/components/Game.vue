@@ -2,6 +2,7 @@
 import {computed, ref} from 'vue'
 import bg from '../assets/bg_top.png'
 import btn from '../assets/button.png'
+import btn_a from '../assets/button_active.png'
 import hm from '../assets/hammer.png'
 import measure from '../assets/measure_main.png'
 import prize from '../assets/prize_glow.png'
@@ -12,23 +13,46 @@ import scl_1 from '../assets/scale-1.png'
 
 const screen = ref('start')
 const power = ref(0)
-const direction = ref(1)
 const isPlaying = ref(false)
 const result = ref(null)
 const segmentCount = 7
 const powerTarget = ref(60)
-const footerBtnLabel = computed(() =>
-    screen.value === 'start'
-        ? 'Привет!<br>проверим твою силу!'
-        : 'Жми на кнопку<br> в нужный момент!'
-)
+const striking = ref(false)
+const btnPressed = ref(false)
+const showPressedPedestal = ref(false)
+const impactHeld = ref(false)
 
-const footerBtnMessage = computed(() =>
-    screen.value === 'start' ? 'Новая игра' : 'Удар!'
-)
+const hammerClasses = computed(() => {
+  const list = ['hammer_game__hammer']
+  if (impactHeld.value) {
+    list.push('hammer_game__hammer--impact')
+    return list
+  }
+  if (striking.value) {
+    list.push('hammer_game__hammer--strike')
+    if (screen.value === 'game') list.push('hammer_game__hammer--ready')
+    return list
+  }
+  if (screen.value === 'game') list.push('hammer_game__hammer--ready')
+  return list
+})
+
+const footerBtnLabel = computed(() => {
+  if (screen.value === 'start') return 'Привет!<br>проверим твою силу!'
+  if (screen.value === 'result') {
+    const v = result.value != null ? Math.round(result.value) : 0
+    return `Сила: ${v}<br>Попробуй ещё раз.`
+  }
+  return 'Жми на кнопку<br> в нужный момент!'
+})
+
+const footerBtnMessage = computed(() => {
+  if (screen.value === 'game') return 'Удар!'
+  return 'Новая игра'
+})
 
 const footerBtnColor = computed(() =>
-    screen.value === 'start' ? 'hammer_game__footer_btn--pink' : 'hammer_game__footer_btn--yellow'
+    screen.value === 'game' ? 'hammer_game__footer_btn--yellow' : 'hammer_game__footer_btn--pink'
 )
 
 const meterFillPercent = computed(() => {
@@ -45,6 +69,10 @@ const rectangleStyle = computed(() => {
   }
 })
 
+const btnBgImage = computed(() =>
+    showPressedPedestal.value || screen.value === 'result' ? btn_a : btn
+)
+
 function animate() {
   if (!isPlaying.value) return
 
@@ -59,6 +87,10 @@ function animate() {
 function startGame() {
   power.value = 0
   result.value = null
+  striking.value = false
+  btnPressed.value = false
+  showPressedPedestal.value = false
+  impactHeld.value = false
   isPlaying.value = true
   screen.value = 'game'
   animate()
@@ -69,12 +101,33 @@ function hit() {
 
   isPlaying.value = false
   result.value = power.value
+  striking.value = false
+  btnPressed.value = false
   screen.value = 'result'
 }
 
+function startStrike() {
+  if (!isPlaying.value || screen.value !== 'game' || striking.value) return
+  striking.value = true
+  btnPressed.value = true
+  window.setTimeout(() => {
+    btnPressed.value = false
+  }, 160)
+}
+
+function onHammerAnimationEnd(ev) {
+  if (ev.target !== ev.currentTarget) return
+  const name = String(ev.animationName || '')
+  if (!name.includes('hammerStrike')) return
+  striking.value = false
+  showPressedPedestal.value = true
+  impactHeld.value = true
+  hit()
+}
+
 function footerBtnAction() {
-  if (screen.value === 'start') startGame()
-  else if (screen.value === 'game') hit()
+  if (screen.value === 'start' || screen.value === 'result') startGame()
+  else if (screen.value === 'game') startStrike()
 }
 </script>
 
@@ -94,27 +147,21 @@ function footerBtnAction() {
       </div>
     </div>
 
-    <img class="hammer_game__btn_bg" :src="btn" alt=""/>
-
-
-    <div v-if="screen === 'start'" class="hammer_game__start_screen">
-      <img class="hammer_game__hammer" :src="hm" alt=""/>
-    </div>
-
-    <div v-else-if="screen === 'game'" class="hammer_game__game_screen">
-      <img class="hammer_game__hammer hammer_game__hammer--active" :src="hm" alt="hammer" @click="hit"/>
-    </div>
-
-    <div v-else class="hammer_game__result_screen">
-      <p>Сила: {{ Math.round(result) }}</p>
-      <img class="hammer_game__result_btn" :src="btn" alt="button" @click="startGame"/>
-    </div>
+    <img
+        class="hammer_game__hammer"
+        :class="hammerClasses"
+        :src="hm"
+        alt=""
+        @animationend="onHammerAnimationEnd"
+        @click="screen === 'game' && !striking && !impactHeld && startStrike()"
+    />
+    <img class="hammer_game__btn_bg" :class="{ 'hammer_game__btn_bg--pressed': btnPressed }" :src="btnBgImage" alt=""/>
 
     <div class="hammer_game__footer">
       <div class="hammer_game__scale_stack">
         <img class="hammer_game__scale" :src="scl" alt=""/>
         <div class="hammer_game__scale_track">
-          <div class="hammer_game__scale_fill" :style="{height :meterFillPercent + '%' }"></div>
+          <div class="hammer_game__scale_fill" :style="{ height: meterFillPercent + '%' }"></div>
           <div class="hammer_game__rectangle" :style="rectangleStyle"></div>
         </div>
         <img class="hammer_game__scale_front" :src="scl_1" alt=""/>

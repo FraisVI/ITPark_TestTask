@@ -177,13 +177,71 @@ body {
 
 .hammer_game__hammer {
     position: absolute;
-    left: calc(50% + 54px);
-    top: 342px;
-    width: 98px;
+    left: calc(50% + 44px);
+    top: 340px;
+    width: 102px;
+    height: 110px;
     transform: rotate(-43deg);
     transform-origin: 35% 85%;
+    transition: transform 0.55s ease-out;
     z-index: 6;
     pointer-events: none;
+}
+
+.hammer_game__hammer--ready {
+    transform: rotate(0deg) translate(-20px, -40px);
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.hammer_game__hammer--strike {
+    animation: hammerStrike 0.38s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    transition: none;
+}
+
+.hammer_game__hammer--impact {
+    transform: rotate(-90deg) translate(45px, -18px);
+    transition: none;
+    pointer-events: none;
+}
+
+@keyframes hammerStrike {
+    0% {
+        transform: rotate(0deg) translate(-20px, -40px);
+    }
+    35% {
+        transform: rotate(10deg) translate(20px, -18px);
+    }
+    45% {
+        transform: rotate(-30deg) translate(20px, -18px);
+    }
+    55% {
+        transform: rotate(-40deg) translate(20px, -18px);
+    }
+    65% {
+        transform: rotate(-52deg) translate(20px, -18px);
+    }
+    75% {
+        transform: rotate(-62deg) translate(20px, -18px);
+    }
+    85% {
+        transform: rotate(-72deg) translate(20px, -18px);
+    }
+    88% {
+        transform: rotate(-76deg) translate(26px, -18px);
+    }
+    91% {
+        transform: rotate(-81deg) translate(32px, -18px);
+    }
+    94% {
+        transform: rotate(-85deg) translate(38px, -18px);
+    }
+    97% {
+        transform: rotate(-88deg) translate(43px, -18px);
+    }
+    100% {
+        transform: rotate(-90deg) translate(45px, -18px);
+    }
 }
 
 .hammer_game__footer {
@@ -280,8 +338,6 @@ body {
     bottom: 0;
     height: 0;
     background: #00D355;
-    /*box-shadow: 0 0 10px rgba(74, 222, 128, 0.45);*/
-    /*transition: height 0.05s linear;*/
     pointer-events: none;
 }
 
@@ -301,6 +357,22 @@ body {
     transform: translateX(-50%);
     pointer-events: none;
     z-index: 5;
+}
+
+.hammer_game__btn_bg--pressed {
+    animation: hammerBtnBgPress 0.16s ease-out;
+}
+
+@keyframes hammerBtnBgPress {
+    0% {
+        transform: translateX(-50%) scale(1) translateY(0);
+    }
+    50% {
+        transform: translateX(-50%) scale(0.92) translateY(4px);
+    }
+    100% {
+        transform: translateX(-50%) scale(1) translateY(0);
+    }
 }
 
 .hammer_game__btn {
@@ -364,24 +436,6 @@ body {
     width: 172px;
     height: 36px;
     cursor: pointer;
-}
-
-.hammer_game__game_screen {
-    position: absolute;
-    inset: 0;
-    z-index: 20;
-}
-
-.hammer_game__game_screen .hammer_game__hammer--active {
-    bottom: 80px;
-    right: 40px;
-    left: auto;
-    top: auto;
-    width: 80px;
-    transform: none;
-    cursor: pointer;
-    pointer-events: auto;
-    z-index: 21;
 }
 
 .hammer_game__power_bar {
